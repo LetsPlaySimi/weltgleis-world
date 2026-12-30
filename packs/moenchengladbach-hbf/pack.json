@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "moenchengladbach-hbf",
+  "name": "Mönchengladbach Hbf",
+  "description": "simple changes",
+  "authors": [
+    "LetsPlaySimi"
+  ],
+  "license": "CC-BY-SA-4.0",
+  "area": [
+    51.19627,
+    6.44383,
+    51.19773,
+    6.44565
+  ],
+  "files": {}
+}
