@@ -1,0 +1,58 @@
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+
+env:
+  TOOL: 86a0eb18482fed280cfbbe3d1d8ecd6f616dcfa0
+  RELEASE: packs
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      # Beside each other, so that no file from here can change how the tool is built.
+      - uses: actions/checkout@v7
+        with:
+          path: world
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: LetsPlaySimi/weltgleis
+          ref: ${{ env.TOOL }}
+          path: tool
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: tool/global.json
+      - run: |
+          mkdir -p world/packs
+          dotnet run --project tool/tools/Weltgleis.Packs -- build world/packs out
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE" > /dev/null 2>&1 || gh release create "$RELEASE" --title "Packs" \
+            --notes "The packs of this repository for the game, which downloads them by itself. Made automatically after every change."
+          gh release view "$RELEASE" --json assets --jq '.assets[].name' | sort > there.txt
+          mkdir -p before
+          gh release download "$RELEASE" --pattern index.json --dir before || echo '{"packs":[]}' > before/index.json
+
+          # First the archives, then the index, so that it never names something that is not there yet.
+          jq -r '.packs[].file' out/index.json | sort > wanted.txt
+          comm -13 there.txt wanted.txt | while read -r file; do gh release upload "$RELEASE" "out/$file" < /dev/null; done
+          gh release upload "$RELEASE" out/index.json --clobber
+
+          # Archives of the index before stay until the next change: somebody may just be downloading them.
+          jq -r '.packs[].file' before/index.json | cat - wanted.txt <(echo index.json) | sort -u > keep.txt
+          comm -23 there.txt keep.txt | while read -r file; do gh release delete-asset "$RELEASE" "$file" --yes < /dev/null; done

@@ -1,0 +1,33 @@
+name: Check
+
+on:
+  pull_request:
+
+# Pull requests come from strangers: this only reads, and only runs the tool from the main repository.
+permissions:
+  contents: read
+
+env:
+  TOOL: 86a0eb18482fed280cfbbe3d1d8ecd6f616dcfa0
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # Beside each other, so that no file from here can change how the tool is built.
+      - uses: actions/checkout@v7
+        with:
+          path: world
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: LetsPlaySimi/weltgleis
+          ref: ${{ env.TOOL }}
+          path: tool
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: tool/global.json
+      - run: |
+          mkdir -p world/packs
+          dotnet run --project tool/tools/Weltgleis.Packs -- check world/packs
