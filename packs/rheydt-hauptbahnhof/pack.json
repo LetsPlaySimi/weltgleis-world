@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "rheydt-hauptbahnhof",
+  "name": "Rheydt Hauptbahnhof",
+  "description": "Rough corrections",
+  "authors": [
+    "LetsPlaySimi"
+  ],
+  "license": "CC-BY-SA-4.0",
+  "area": [
+    51.16148,
+    6.43924,
+    51.16414,
+    6.44154
+  ],
+  "files": {}
+}
