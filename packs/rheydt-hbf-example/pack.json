@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "rheydt-hbf-example",
+  "name": "Rheydt Hbf (example)",
+  "description": "A few benches, bins, a ticket machine and a clock on one platform, to show how a pack works. The places are made up, not measured: a better version is welcome.",
+  "authors": [
+    "Weltgleis contributors"
+  ],
+  "license": "CC0-1.0",
+  "area": [
+    51.16306,
+    6.43951,
+    51.16334,
+    6.43952
+  ],
+  "files": {}
+}
